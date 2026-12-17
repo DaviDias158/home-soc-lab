@@ -1,0 +1,27 @@
+{
+  "test_type": "negative",
+  "scenario": "Isolated local account enumeration",
+  "timestamp_utc": "2026-12-16T03:36:31.757+0000",
+  "rule": {
+    "id": "100101",
+    "level": 5,
+    "description": "Windows PowerShell: Local account enumeration command detected (Get-LocalUser)",
+    "mitre_ids": [
+      "T1087.001"
+    ]
+  },
+  "event": {
+    "windows_event_id": "4104",
+    "event_record_id": "74405",
+    "channel": "Microsoft-Windows-PowerShell/Operational",
+    "detected_command": "Get-LocalUser | Select-Object Name, Enabled"
+  },
+  "correlation": {
+    "final_rule_id": "100105",
+    "expected_to_trigger": false,
+    "observed_to_trigger": false
+  },
+  "result": "passed",
+  "agent": "windows-endpoint-01",
+  "data_sanitized": true
+}

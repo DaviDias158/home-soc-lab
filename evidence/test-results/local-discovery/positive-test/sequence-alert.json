@@ -1,0 +1,36 @@
+{
+  "test_type": "positive",
+  "scenario": "Ordered Windows local discovery sequence",
+  "timestamp_utc": "2026-12-16T22:18:39.716+0000",
+  "rule": {
+    "id": "100105",
+    "level": 8,
+    "description": "Windows: Ordered local discovery sequence detected (whoami.exe -> Get-LocalUser -> Get-LocalGroupMember)",
+    "frequency": 2,
+    "mitre_ids": [
+      "T1033",
+      "T1087.001",
+      "T1069.001"
+    ]
+  },
+  "event": {
+    "windows_event_id": "4104",
+    "event_record_id": "74540",
+    "channel": "Microsoft-Windows-PowerShell/Operational",
+    "detected_command": "Get-LocalGroupMember -Group $adminGroup.Name | Select-Object Name, ObjectClass, PrincipalSource"
+  },
+  "correlation": {
+    "intermediate_rule_id": "100104",
+    "first_transition_window_seconds": 90,
+    "second_transition_window_seconds": 90,
+    "ignore_seconds": 300,
+    "expected_sequence": [
+      "whoami.exe",
+      "Get-LocalUser",
+      "Get-LocalGroupMember"
+    ],
+    "result": "passed"
+  },
+  "agent": "windows-endpoint-01",
+  "data_sanitized": true
+}

@@ -1,0 +1,72 @@
+<!--
+  Home SOC Lab
+  Custom Windows Local Discovery Detection Rules
+
+  Wazuh version: 4.14.11
+
+  Detection rules:
+    100100 - whoami.exe process creation
+    100101 - Get-LocalUser execution
+    100102 - Get-LocalGroupMember execution
+    100104 - Correlation stage 1
+    100105 - Final ordered correlation
+
+  Note:
+    Rule 100103 was removed from the active configuration.
+    These rules are maintained as a version-controlled project artifact.
+-->
+
+<group name="local,">
+
+  <!-- Custom Windows process creation detection -->
+  <rule id="100100" level="5">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\whoami\.exe$</field>
+    <description>Windows: Process creation detected - whoami.exe</description>
+    <mitre><id>T1033</id></mitre>
+    <group>process_creation,windows,local_discovery,</group>
+  </rule>
+
+  <!-- Custom PowerShell local account discovery detection -->
+  <rule id="100101" level="5">
+    <if_sid>91802</if_sid>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)\bGet-LocalUser\b</field>
+    <options>no_full_log</options>
+    <description>Windows PowerShell: Local account enumeration command detected (Get-LocalUser)</description>
+    <mitre><id>T1087.001</id></mitre>
+    <group>windows,powershell,account_discovery,local_discovery,</group>
+  </rule>
+
+  <!-- Custom PowerShell local group membership discovery detection -->
+  <rule id="100102" level="5">
+    <if_sid>91802</if_sid>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)\bGet-LocalGroupMember\b</field>
+    <options>no_full_log</options>
+    <description>Windows PowerShell: Local group membership enumeration detected (Get-LocalGroupMember)</description>
+    <mitre><id>T1069.001</id></mitre>
+    <group>windows,powershell,permission_group_discovery,local_discovery,</group>
+  </rule>
+
+  <!-- Stage 1: whoami.exe followed by Get-LocalUser -->
+  <rule id="100104" level="6" frequency="2" timeframe="90">
+    <if_sid>100101</if_sid>
+    <if_matched_sid>100100</if_matched_sid>
+    <options>no_log</options>
+    <description>Correlation stage 1: whoami.exe followed by Get-LocalUser</description>
+    <group>windows,discovery,correlation_stage,</group>
+  </rule>
+
+  <!-- Stage 2: previous sequence followed by Get-LocalGroupMember -->
+  <rule id="100105" level="8" frequency="2" timeframe="90" ignore="300">
+    <if_sid>100102</if_sid>
+    <if_matched_sid>100104</if_matched_sid>
+    <description>Windows: Ordered local discovery sequence detected (whoami.exe -> Get-LocalUser -> Get-LocalGroupMember)</description>
+    <mitre>
+      <id>T1033</id>
+      <id>T1087.001</id>
+      <id>T1069.001</id>
+    </mitre>
+    <group>windows,discovery,ordered_correlation,</group>
+  </rule>
+
+</group>

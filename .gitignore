@@ -1,0 +1,30 @@
+# Private backups and local dependencies
+/private-backup/
+/vendor/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+/secrets/
+
+# Certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Operating system
+.DS_Store
+Thumbs.db
